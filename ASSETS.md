@@ -1,5 +1,20 @@
 # Artwork provenance / 图标来源
 
+## Project illustrations / 项目介绍图
+
+The following illustrations were created for this project on 2026-12-07 using the built-in imagegen tool. The cover uses the owner's existing HAO² character as its identity reference: dark hair, black glasses and a navy hoodie. It is a conceptual illustration of an agent companion, not evidence of native pet integration in a particular host.
+
+以下两张图于 2026-12-07 使用内置 imagegen 制作。海报沿用项目所有者提供的 HAO² 形象参考；架构图依据当前任务服务与接口实现绘制。海报为概念插画，真实应用截图仍为 `docs/preview.png`；图中桌宠原生入口标为待适配。
+
+| File / 文件 | Role / 用途 |
+| --- | --- |
+| `docs/hero-hao2.png` | Project cover featuring HAO² as an agent companion / HAO² Agent 项目海报 |
+| `docs/architecture.png` | Shared local task architecture and pending pet integration / 本地共享任务架构与待适配桌宠入口 |
+
+This provenance entry does not assign a separate artwork license or establish compatibility with third-party hosts.
+
+## Existing application icons / 既有应用图标
+
 DeskTodo's source code is licensed under [MIT](LICENSE). This file records the evidence available for the existing app artwork; it does not assign an additional artwork license or identify an unverified creator or model.
 
 DeskTodo 代码采用 MIT。本文记录现有图标可以核实的来源信息，不额外指定图片许可，也不推断未经证实的作者或模型。
