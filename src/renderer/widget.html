@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'" />
+  <title>DeskTodo Widget</title>
+  <link rel="stylesheet" href="widget.css" />
+</head>
+<body>
+  <div id="ball" class="ball" title="点击打开待办 · 按住拖动">
+    <svg class="ring" width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
+      <circle class="ring-track" cx="38" cy="38" r="31" />
+      <circle id="ringFill" class="ring-fill" cx="38" cy="38" r="31" />
+    </svg>
+    <div class="ball-core">
+      <span id="ballNum" class="ball-num">0</span>
+      <span id="ballLabel" class="ball-label">待办</span>
+    </div>
+    <span id="overdueDot" class="overdue-dot hidden"></span>
+  </div>
+  <script src="widget.js"></script>
+</body>
+</html>
