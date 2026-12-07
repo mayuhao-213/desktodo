@@ -1,0 +1,109 @@
+{
+  "name": "desk-todo",
+  "productName": "DeskTodo",
+  "version": "3.2.0-alpha.1",
+  "description": "A quiet desktop companion for the next thing you want to do",
+  "main": "src/main/main.js",
+  "author": "myh",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "bin": { "desktodo": "bin/desktodo.cjs" },
+  "exports": {
+    "./core": "./src/core/store.cjs",
+    "./runtime": "./src/service/runtime.cjs",
+    "./host": "./src/host/bridge.cjs",
+    "./panel": "./src/host/panel.html"
+  },
+  "files": ["src", "bin", "skills", "scripts", "plugin.json", "mcp.json", "assets", "docs", "LICENSE", "ASSETS.md"],
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "build:ui": "node scripts/build-ui.cjs",
+    "build:plugin": "npm run build:ui && node scripts/build-plugin.cjs",
+    "prepack": "npm run build:ui",
+    "start": "electron .",
+    "dist": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "dist:all": "electron-builder --mac --win"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0",
+    "esbuild": "0.28.2"
+  },
+  "build": {
+    "appId": "com.myh.desktodo",
+    "productName": "DeskTodo",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.desktodo.txt"
+      },
+      {
+        "from": "node_modules/electron/dist/LICENSE",
+        "to": "LICENSE.electron.txt"
+      },
+      {
+        "from": "node_modules/electron/dist/LICENSES.chromium.html",
+        "to": "LICENSES.chromium.html"
+      }
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "identity": null
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "DeskTodo"
+    },
+    "dmg": {
+      "title": "DeskTodo"
+    }
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  }
+}

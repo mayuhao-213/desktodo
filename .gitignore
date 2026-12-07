@@ -1,0 +1,36 @@
+node_modules/
+dist/
+dist-alpha/
+dist-plugin/
+out/
+release/
+coverage/
+playwright-report/
+test-results/
+.test-user-data/
+user-data/
+build/icon.iconset/
+
+# Local todo data and environment configuration
+todos.json
+tasks-v1.json
+todos.legacy-backup.json
+settings.json
+.env
+.env.*
+*.log
+npm-debug.log*
+
+# Desktop and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+
+# Installers belong in Releases, not source history
+*.dmg
+*.exe
+*.zip
+*.blockmap
+*.app/

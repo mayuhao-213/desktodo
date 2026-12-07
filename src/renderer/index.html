@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'" />
+  <title>DeskTodo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="desk-shell">
+
+    <!-- 顶部：日期 + 操作（可拖动区域） -->
+    <header class="titlebar">
+      <div class="date-block">
+        <h1 class="app-name"><span class="counter-mark" aria-hidden="true"></span>DeskTodo</h1>
+        <p class="date-main"><span id="dateMonth">11月</span><span id="dateDay">25日</span><span id="dateWeek" class="date-week">星期三</span></p>
+      </div>
+      <div class="titlebar-actions">
+        <button id="pinBtn" class="icon-btn" title="固定面板（不自动收起）" aria-label="固定面板" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z"/></svg>
+        </button>
+        <button id="closeBtn" class="icon-btn" title="收起面板" aria-label="收起面板">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 进度条 -->
+    <section class="day-summary" aria-label="待办进度">
+      <div class="summary-copy"><span id="greeting">接下来，做什么？</span><span id="progressText" class="progress-text">0 / 0</span></div>
+      <div class="progress-track" aria-hidden="true"><div id="progressFill" class="progress-fill"></div></div>
+    </section>
+
+    <!-- 添加区：输入 + 优先级 + DDL -->
+    <div class="add-zone">
+      <div class="add-row">
+        <span class="add-sign" aria-hidden="true">+</span>
+        <input id="addInput" type="text" placeholder="记下一件事，回车添加" aria-label="新待办" autocomplete="off" autofocus />
+        <button id="priBtn" class="pill-btn" data-pri="0" title="设置优先级" aria-label="优先级：无">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        </button>
+        <button id="ddlBtn" class="pill-btn" title="设置截止时间" aria-label="设置截止时间" aria-haspopup="dialog">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </button>
+      </div>
+      <div id="pendingMeta" class="pending-meta hidden">
+        <span id="pendingDdl" class="meta-chip hidden"></span>
+        <span id="pendingPri" class="meta-chip hidden"></span>
+      </div>
+    </div>
+
+    <!-- 列表 -->
+    <div id="listWrap" class="list-wrap"></div>
+
+    <!-- 空状态 -->
+    <div id="empty" class="empty hidden">
+      <div class="empty-object" aria-hidden="true"><span></span></div>
+      <p id="emptyTitle" class="empty-title">给下一件事，留个位置</p>
+      <p id="emptyHint" class="empty-sub">在上方记下它，然后继续手边的事。</p>
+    </div>
+
+    <!-- 底部工具栏 -->
+    <footer class="toolbar">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all" aria-pressed="true">全部</button>
+        <button class="filter-btn" data-filter="active" aria-pressed="false">未完成</button>
+        <button class="filter-btn" data-filter="done" aria-pressed="false">已完成</button>
+      </div>
+      <button id="clearBtn" class="clear-btn">清除已完成</button>
+    </footer>
+
+    <!-- DDL 日历选择器（模态） -->
+    <div id="picker" class="picker-overlay hidden">
+      <div class="picker-card" role="dialog" aria-modal="true" aria-labelledby="calTitle">
+        <div class="picker-head">
+          <button id="calPrev" class="cal-nav" aria-label="上个月">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span id="calTitle" class="cal-title">2026年7月</span>
+          <button id="calNext" class="cal-nav" aria-label="下个月">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="cal-weekdays">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div id="calGrid" class="cal-grid"></div>
+        <div class="time-row">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <select id="hourSel" class="time-sel" aria-label="小时"></select>
+          <span class="time-colon">:</span>
+          <select id="minSel" class="time-sel" aria-label="分钟"></select>
+        </div>
+        <div class="quick-row">
+          <button class="quick-chip" data-quick="tonight">今晚 20:00</button>
+          <button class="quick-chip" data-quick="tomorrow">明早 09:00</button>
+          <button class="quick-chip" data-quick="nextweek">下周一 09:00</button>
+        </div>
+        <div class="picker-actions">
+          <button id="pickerClear" class="ghost-btn">清除截止</button>
+          <div class="picker-actions-right">
+            <button id="pickerCancel" class="ghost-btn">取消</button>
+            <button id="pickerOk" class="primary-btn">确定</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <span id="statusMessage" class="sr-only" role="status" aria-live="polite"></span>
+  </main>
+  <script src="renderer.js"></script>
+</body>
+</html>
