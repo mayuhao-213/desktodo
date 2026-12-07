@@ -9,9 +9,24 @@ A local todo app available as an Electron desktop companion and an independent a
 
 <img src="docs/preview.png" width="380" alt="DeskTodo with three sample tasks" />
 
-**状态 / Status:** 3.2.0-alpha.1 本地候选；完整源码、npm 包和本版本安装包尚未公开发布。下列命令用于取得候选源码或本地包后，不表示公共仓库或 npm 已有可下载的版本。
+**状态 / Status:** 3.2.0-alpha.1 源码已公开；仍为 Alpha，npm 包和本版本桌面安装包尚未发布，暂无对应的公共下载。
 
-This is a local alpha candidate, not a published npm package or release. The commands below apply after obtaining the candidate source or local archive.
+The 3.2.0-alpha.1 source is public. It remains alpha; the npm package and desktop installers for this version are not published or available as public downloads.
+
+## 获取源码 / Get the source
+
+需要 Git、Node.js 20+ 和 npm / Requires Git, Node.js 20+ and npm:
+
+```bash
+git clone https://github.com/mayuhao-213/desktodo.git
+cd desktodo
+```
+
+若 `main` 尚未合入本版本源码，先切换到已公开的源码分支 / If this version is not yet on `main`, select the public source branch first:
+
+```bash
+git switch codex/desktodo-source-20261207
+```
 
 ## 桌面端 / Desktop
 
@@ -28,7 +43,16 @@ Click the counter or tray icon to open the panel. Enter adds a task; double-clic
 
 ## Agent 组件 / Agent capability
 
-取得本地包后，可以只安装运行依赖，无需 Electron：
+在源码仓库中只安装运行依赖，即可直接使用 CLI 与 MCP，无需 Electron / Install only runtime dependencies in the source checkout to use the CLI and MCP without Electron:
+
+```bash
+npm ci --omit=dev --ignore-scripts
+node bin/desktodo.cjs list
+node bin/desktodo.cjs create "整理一个值得分享的 case"
+node bin/desktodo.cjs config
+```
+
+如需本地 npm tgz，先安装开发依赖并运行 `npm pack`（见下方构建说明），再在另一个目录安装本地产物 / To use a local npm tgz, install development dependencies and run `npm pack` as described below, then install the locally built archive in another directory:
 
 ```bash
 npm install --omit=dev /absolute/path/desk-todo-3.2.0-alpha.1.tgz
@@ -58,9 +82,9 @@ Mutations use an operation ID for safe retries and a task revision to reject sta
 
 The package includes a Skill and portable plugin manifests. A compatible host may load them from an installation containing the runtime dependencies. An extracted source archive still needs its production dependencies installed.
 
-另外提供本地构建的独立插件 ZIP，已将运行依赖打入包中，只需 Node.js 20+。解压后可使用该目录的插件清单，或运行 `node bin/desktodo.cjs config` 获取普通 MCP 配置；无需在 ZIP 目录再运行 npm install。宿主是否接受这种插件 ZIP 仍需分别实测。
+安装开发依赖后运行 `npm run build:plugin`，会在 `dist-plugin/` 生成本地独立插件目录，运行依赖已打入包中，只需 Node.js 20+。在该目录中可使用插件清单，或运行 `node bin/desktodo.cjs config` 获取普通 MCP 配置；无需在生成目录再运行 npm install。目前没有已发布的插件 ZIP 下载；自行打包后，宿主是否接受 ZIP 导入仍需分别实测。
 
-The separately built portable plugin ZIP bundles its runtime dependencies. It needs Node.js 20+, but no npm install or Electron. Host-specific ZIP import remains unverified.
+With development dependencies installed, `npm run build:plugin` generates a local portable bundle in `dist-plugin/`. It bundles runtime dependencies and needs Node.js 20+, but no npm install or Electron in the generated directory. Run `node bin/desktodo.cjs config` there for ordinary MCP configuration. No downloadable plugin ZIP is published; host-specific import of a ZIP you create remains unverified.
 
 嵌入面板采用 [MCP Apps](https://apps.extensions.modelcontextprotocol.io/api/documents/Quickstart.html)。没有 MCP Apps 的宿主仍可调用任务工具。具体宿主的插件导入、桌宠按钮与唤起入口需要分别适配；当前未宣称已在 Codex、Claude Code、Qoder 或特定 dsh-pet 版本中完成原生安装验证。
 
@@ -80,7 +104,12 @@ Agent tools return task text to the configured host, which may pass it to its mo
 
 `src/core/` 管任务与迁移；`src/service/` 管本地共享服务；`src/mcp/` 管 Agent 工具；`src/renderer/` 是两种形态共用的 UI；`src/host/` 提供 MCP Apps 与可复用桥接。
 
+重建 UI、生成本地 npm tgz 或插件目录需要开发依赖；如果先前只安装了运行依赖，请先重新运行 `npm ci`。`npm pack` 仅生成本地产物，不发布到 npm。
+
+Rebuilding the UI or generating a local npm tgz/plugin bundle requires development dependencies. Run `npm ci` first, including after a production-only install. `npm pack` creates a local archive; it does not publish to npm.
+
 ```bash
+npm ci
 npm test
 npm run build:ui  # Rebuild the self-contained MCP Apps HTML after UI changes
 npm run build:plugin # Self-contained Node plugin directory in dist-plugin/
@@ -90,5 +119,11 @@ npm run dist:win # Windows x64 NSIS + portable
 ```
 
 Builds are unsigned and not notarized. Automated core, transport and real MCP tests are in `test/`; isolated UI verification covers cross-client changes, persistence and conflict behavior. Windows named pipes, Intel Mac runtime, native pet integration and system notification delivery remain unverified.
+
+## 已知 Alpha 限制 / Known alpha limitations
+
+桌面面板可能在修改已保存后，因随后刷新失败而仍显示保存错误。重试创建待办前，请先核对列表，避免重复创建；此问题尚未修复。
+
+The desktop panel can report a save error if a subsequent refresh fails even though the change was saved. Check the list before retrying a create to avoid duplicate tasks; this issue remains unfixed.
 
 Code: [MIT](LICENSE). Artwork provenance: [ASSETS.md](ASSETS.md).
