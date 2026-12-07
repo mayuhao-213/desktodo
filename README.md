@@ -1,129 +1,112 @@
 # DeskTodo
 
-**同一份待办，可以留在桌边，也可以交给你的 Agent。**<br>
-**Your tasks, shared by you and your agent.**
+![DeskTodo 项目海报：HAO² 作为 Agent 搭档，与你共用一份待办清单](docs/hero-hao2.png)
 
-一个本地待办工具，两种使用方式：独立 Electron 桌面端，或无需启动 Electron 的 Agent 组件。两者共用任务内核、存储与界面。保持安静的冷瓷白、墨蓝与钴蓝设计；无需账号、模型 API 或云服务。
+### 桌边的小待办，你和 Agent 的共享清单。
 
-A local todo app available as an Electron desktop companion and an independent agent capability. Both share the same task core, storage and panel. No account, model API or cloud service is required.
+随手记下一件事，在桌面上看见它，也让你的 AI 助手读懂它、更新它。<br>
+DeskTodo 把一个轻巧的待办窗口，和一份可供 Agent 调用的任务清单放在了一起。
 
-<img src="docs/preview.png" width="380" alt="DeskTodo with three sample tasks" />
+[从源码试用](#开始试用) · [接入你的 Agent](docs/USAGE.md#连接-agent) · [做进自己的工具](#让你喜欢的入口多一种能力) · [English](#english)
 
-**状态 / Status:** 3.2.0-alpha.1 源码已公开；仍为 Alpha，npm 包和本版本桌面安装包尚未发布，暂无对应的公共下载。
+## 从「记下来」到「接着做」
 
-The 3.2.0-alpha.1 source is public. It remains alpha; the npm package and desktop installers for this version are not published or available as public downloads.
+写方案时想起要补一张图，读文章时冒出一个小点子，和 AI 聊完发现还有三件事要跟进。先记下来很容易；过一会儿，你和 AI 还能找到同一个下一步，才有意思。
 
-## 获取源码 / Get the source
+接入支持本地工具的 Agent 后，DeskTodo 可以这样用：
 
-需要 Git、Node.js 20+ 和 npm / Requires Git, Node.js 20+ and npm:
+| 你正在做什么 | DeskTodo 帮你接住什么 |
+| --- | --- |
+| 在桌面记下「整理周五的演示稿」 | 留在清单里，设置优先级和截止时间，随时回来继续 |
+| 对 Agent 说「看看我的待办」 | Agent 读取这份清单，你不用再复制一遍 |
+| 对 Agent 说「把演示稿这项改到周五下午」 | Agent 更新任务，你在桌面也能看到变化 |
+| 做完一件事，勾选完成 | 桌面端和 Agent 读取到同一个完成状态 |
+
+**一份清单，两种入口。** 桌面端与 Agent 组件在同一台电脑、同一个数据目录下共用任务。你可以自己勾掉下一件事，也可以明确委派给宿主 Agent：由它使用自己的工具完成工作，再更新待办。
+
+记录任务本身不会触发自动执行；DeskTodo 目前负责保存与管理这份清单。
+
+## 小窗口里，放下几件重要的事
+
+- **随手打开，记完继续。** 悬浮计数器、托盘入口和快捷键，方便在手头工作之间记下一件事。
+- **轻轻排个先后。** 截止时间、优先级、完成进度和筛选，帮你看清接下来做什么。
+- **留在桌边，也可以收起来。** 需要时固定窗口；回车添加、双击编辑、勾选完成。
+- **不必为了记事注册账号。** 待办保存在本机，桌面端可独立使用；接入 Agent 时，任务内容会按宿主的方式处理。
+
+冷瓷白的底色、墨蓝的文字、一点钴蓝，把注意力留给清单上的事。
+
+<p align="center">
+  <img src="docs/preview.png" width="360" alt="DeskTodo 实际界面：添加待办、设置截止时间、查看进度和勾选完成" />
+</p>
+<p align="center"><sub>真实应用界面 · 一眼看到下一件事</sub></p>
+
+## 让你喜欢的入口，多一种能力
+
+我们希望这份待办能力可以跟着你常用的工具走。因此，DeskTodo 同时提供独立桌面应用和可单独运行的 Agent 组件。
+
+| 你想怎么用 | 当前可以做到 |
+| --- | --- |
+| **一个独立的桌面待办** | 从源码运行桌面端，直接添加、编辑和完成任务 |
+| **给现有 Agent 加待办能力** | 安装本地组件，通过 MCP 或命令行读写任务；无需启动桌面端 |
+| **在对话里打开待办面板** | 支持 MCP Apps 的宿主可调用 `todo_open` 展示面板 |
+| **做进自己的桌宠或工具** | 复用任务内核、工具接口与面板；具体菜单、按钮和唤起方式由宿主适配 |
+
+这里的 **Skill 告诉 Agent 如何使用待办，插件把 Skill 和工具入口一起打包**。实际保存任务需要安装并连接运行组件。
+
+![DeskTodo 架构：桌面端与 Agent 通过本地任务服务共用数据，已有桌宠入口仍待宿主适配](docs/architecture.png)
+
+实线表示当前已实现的调用连接；虚线表示仍待适配和验证的桌宠入口。桌面端和 Agent 组件可以分别运行，也可以共用同一个本地数据目录。
+
+我们尤其想探索这样的体验：对你已经喜欢的桌宠说一句话，它就能帮你记下下一步。**目前通用工具接口与共享面板已经完成测试；各产品的原生插件安装、桌宠按钮和唤起链路仍待逐个验证。** 如果你想把它接进自己的桌宠，这正是一个值得一起试的方向。
+
+## 开始试用
+
+当前为 **3.2.0-alpha.1**，源码已公开。桌面安装包、npm 包和可下载的插件 ZIP 尚未正式发布；现在可以从源码试用。
+
+需要 Git、Node.js 20+ 和 npm。运行桌面版：
 
 ```bash
 git clone https://github.com/mayuhao-213/desktodo.git
 cd desktodo
-```
-
-若 `main` 尚未合入本版本源码，先切换到已公开的源码分支 / If this version is not yet on `main`, select the public source branch first:
-
-```bash
-git switch codex/desktodo-source-20261207
-```
-
-## 桌面端 / Desktop
-
-需要 Node.js 20+、npm。安装开发依赖时会下载 Electron。
-
-```bash
 npm ci
 npm start
 ```
 
-单击悬浮计数器或托盘图标打开面板；`Cmd/Ctrl+Shift+T` 切换。回车添加，双击编辑，日历设置截止时间，旗子设置新任务优先级。圆形复选框完成待办，图钉固定窗口。托盘菜单退出应用。
+打开后，输入一件事并按回车。单击悬浮计数器或托盘图标可再次打开面板，`Cmd/Ctrl+Shift+T` 用于切换。
 
-Click the counter or tray icon to open the panel. Enter adds a task; double-click edits it. Use the calendar, priority flag, completion checkbox and pin controls. Quit from the tray menu.
+想先给 Agent 接上待办？[按使用指南安装不含桌面端的组件](docs/USAGE.md#连接-agent)，获取本机配置即可开始连接；想动手二开，可以从[任务内核、工具接口与共用面板](docs/USAGE.md#开发与打包)选一个入口。
 
-## Agent 组件 / Agent capability
+<details>
+<summary>试用前了解一下当前边界</summary>
 
-在源码仓库中只安装运行依赖，即可直接使用 CLI 与 MCP，无需 Electron / Install only runtime dependencies in the source checkout to use the CLI and MCP without Electron:
+- 当前版本仍为 Alpha。桌面与嵌入面板可能在任务已保存、但刷新失败时显示保存错误；重试创建前请先查看清单，避免重复。
+- 多个入口共享同一台机器上的同一份数据，尚无跨设备同步或后台自动代办。
+- 截止提醒只在桌面端运行期间尝试；系统通知送达、Windows 与 Intel Mac 运行体验尚未完成验证。
+- 待办存储在本机；Agent 读取后，宿主可能把内容交给它所使用的模型服务。
+- 备份、迁移、构建和兼容性细节见[使用指南](docs/USAGE.md)。
 
-```bash
-npm ci --omit=dev --ignore-scripts
-node bin/desktodo.cjs list
-node bin/desktodo.cjs create "整理一个值得分享的 case"
-node bin/desktodo.cjs config
-```
+</details>
 
-如需本地 npm tgz，先安装开发依赖并运行 `npm pack`（见下方构建说明），再在另一个目录安装本地产物 / To use a local npm tgz, install development dependencies and run `npm pack` as described below, then install the locally built archive in another directory:
+## 一起把这个小想法做得更有用
 
-```bash
-npm install --omit=dev /absolute/path/desk-todo-3.2.0-alpha.1.tgz
-./node_modules/.bin/desktodo list
-./node_modules/.bin/desktodo create "整理一个值得分享的 case"
-./node_modules/.bin/desktodo config
-```
+我们关心的是：**你记下的一件事，怎样更自然地被自己或 AI 接着做下去。**
 
-`config` 输出当前安装位置对应的 MCP stdio 配置。将该条目加入支持本地 MCP 的宿主配置；若宿主采用 TOML 或其他格式，使用相同的 `command`、`args`。GUI 宿主找不到 Node 时，以这份绝对路径配置为准。`--data-dir /absolute/path` 或 `DESKTODO_USER_DATA` 可指定独立数据目录。
+如果这个方向也让你感兴趣，欢迎 Star 留意进展。更欢迎[开一个 Issue](https://github.com/mayuhao-213/desktodo/issues)，告诉我们你想接入的 Agent 或桌宠、你希望从它那里完成的一个具体动作。桌宠入口适配、安装体验和真实使用反馈，都是很好的参与起点。
 
-`config` prints MCP configuration with the actual absolute Node and script paths. Add that server to a host supporting local MCP; translate the fields if its configuration format differs. No host settings are changed automatically.
+<a id="english"></a>
+<details>
+<summary>English · A small desktop todo, shared with your agent</summary>
 
-| 工具 / Tool | 用途 / Purpose |
-| --- | --- |
-| `todo_list`, `todo_get` | 读取待办及版本 / Read tasks and revisions |
-| `todo_create` | 添加待办 / Create a task |
-| `todo_update`, `todo_remove` | 按版本修改或删除 / Update or remove using the current revision |
-| `todo_open` | 在支持 MCP Apps 的宿主中打开同一套面板 / Open the shared panel in an MCP Apps host |
+DeskTodo is a lightweight desktop task list with an independently runnable agent component. Capture a task on your desktop, let a connected agent read or update it, and see the same state in both places.
 
-每次修改带唯一 `operationId`；重试不确定结果时复用相同参数和编号。修改、删除还需读取的 `expectedRevision`，冲突会返回 `CONFLICT`。桌面端与插件可同时工作，不会静默覆盖另一端的新修改。
+It includes priorities, due dates, a compact desktop panel, a CLI, MCP tools, a Skill, and an embeddable MCP Apps panel. The agent component works without Electron. Clients share a local profile on the same machine; there is no cross-device sync or automatic task execution.
 
-Mutations use an operation ID for safe retries and a task revision to reject stale updates. Recording a todo does not execute it. The hosting agent can carry out work using its own tools and then update the task; DeskTodo contains no execution worker or background scheduler.
+Version 3.2.0-alpha.1 is available as source. Public installers, npm releases, and plugin ZIP downloads are not available yet. Native installation and pet entry points in individual host products still need validation.
 
-### 插件与桌宠 / Plugins and pets
+Requires Git, Node.js 20+, and npm. Run the commands above to try the desktop app. For agent setup, packaging, data paths, and limitations, see the [usage guide](docs/USAGE.md).
 
-随包提供 `skills/desktodo/SKILL.md`、[Agent Plugins](https://agent-plugins.org/plugin-authors/mcp-servers) 格式的 `plugin.json` / `mcp.json`。在已安装运行依赖的目录中，兼容宿主可发现 Skill 和 MCP 配置。源码 ZIP 单独解压后仍需 `npm ci --omit=dev --ignore-scripts` 安装运行依赖；不要假设插件管理器会代装。
+</details>
 
-The package includes a Skill and portable plugin manifests. A compatible host may load them from an installation containing the runtime dependencies. An extracted source archive still needs its production dependencies installed.
+---
 
-安装开发依赖后运行 `npm run build:plugin`，会在 `dist-plugin/` 生成本地独立插件目录，运行依赖已打入包中，只需 Node.js 20+。在该目录中可使用插件清单，或运行 `node bin/desktodo.cjs config` 获取普通 MCP 配置；无需在生成目录再运行 npm install。目前没有已发布的插件 ZIP 下载；自行打包后，宿主是否接受 ZIP 导入仍需分别实测。
-
-With development dependencies installed, `npm run build:plugin` generates a local portable bundle in `dist-plugin/`. It bundles runtime dependencies and needs Node.js 20+, but no npm install or Electron in the generated directory. Run `node bin/desktodo.cjs config` there for ordinary MCP configuration. No downloadable plugin ZIP is published; host-specific import of a ZIP you create remains unverified.
-
-嵌入面板采用 [MCP Apps](https://apps.extensions.modelcontextprotocol.io/api/documents/Quickstart.html)。没有 MCP Apps 的宿主仍可调用任务工具。具体宿主的插件导入、桌宠按钮与唤起入口需要分别适配；当前未宣称已在 Codex、Claude Code、Qoder 或特定 dsh-pet 版本中完成原生安装验证。
-
-Native pet entry points depend on the host's extension API. The current candidate has been tested with a real MCP SDK client and an isolated MCP Apps host, not installed and accepted in every named product.
-
-## 数据 / Data
-
-默认目录：macOS `~/Library/Application Support/DeskTodo/`，Windows `%APPDATA%/DeskTodo/`，Linux `$XDG_CONFIG_HOME/DeskTodo/`（未设置时 `~/.config/DeskTodo/`）。开发版 Electron 的应用名称可能影响目录，可显式设置同一 `DESKTODO_USER_DATA` 确保共享。
-
-Tasks are stored in `tasks-v1.json`; desktop window settings remain in `settings.json`. The first launch migrates legacy `todos.json` and keeps `todos.legacy-backup.json`. Quit **all** desktop, CLI service and MCP clients before backing up or restoring the profile. Downgrading to 3.1 does not read new edits from `tasks-v1.json`.
-
-数据保留在本机。多个客户端通过本地 Unix socket / Windows named pipe 访问同一份文件；无 HTTP 监听、云同步或遥测。首个连接进程持有服务，其退出后其他客户端按需重新连接。可运行 `desktodo serve` 保持服务。截止提醒只在桌面版运行期间尝试，系统通知送达尚未验证；嵌入面板不发送系统通知。
-
-Agent tools return task text to the configured host, which may pass it to its model provider. Local storage does not mean the host processes all task content offline.
-
-## 二开与验证 / Development
-
-`src/core/` 管任务与迁移；`src/service/` 管本地共享服务；`src/mcp/` 管 Agent 工具；`src/renderer/` 是两种形态共用的 UI；`src/host/` 提供 MCP Apps 与可复用桥接。
-
-重建 UI、生成本地 npm tgz 或插件目录需要开发依赖；如果先前只安装了运行依赖，请先重新运行 `npm ci`。`npm pack` 仅生成本地产物，不发布到 npm。
-
-Rebuilding the UI or generating a local npm tgz/plugin bundle requires development dependencies. Run `npm ci` first, including after a production-only install. `npm pack` creates a local archive; it does not publish to npm.
-
-```bash
-npm ci
-npm test
-npm run build:ui  # Rebuild the self-contained MCP Apps HTML after UI changes
-npm run build:plugin # Self-contained Node plugin directory in dist-plugin/
-npm pack         # Local headless package; no publishing
-npm run dist     # macOS Universal DMG + ZIP
-npm run dist:win # Windows x64 NSIS + portable
-```
-
-Builds are unsigned and not notarized. Automated core, transport and real MCP tests are in `test/`; isolated UI verification covers cross-client changes, persistence and conflict behavior. Windows named pipes, Intel Mac runtime, native pet integration and system notification delivery remain unverified.
-
-## 已知 Alpha 限制 / Known alpha limitations
-
-桌面面板可能在修改已保存后，因随后刷新失败而仍显示保存错误。重试创建待办前，请先核对列表，避免重复创建；此问题尚未修复。
-
-The desktop panel can report a save error if a subsequent refresh fails even though the change was saved. Check the list before retrying a create to avoid duplicate tasks; this issue remains unfixed.
-
-Code: [MIT](LICENSE). Artwork provenance: [ASSETS.md](ASSETS.md).
+Code: [MIT](LICENSE) · Artwork: [asset notes](ASSETS.md)
